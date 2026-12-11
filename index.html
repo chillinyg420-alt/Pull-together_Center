@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b4a">
+  <title>업무 취합 센터</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">DAEGYEONG WORKSPACE</div><h1>업무 취합 센터</h1></div>
+    <div id="userBox" class="userbox hidden"><span id="userEmail"></span><button class="btn ghost" id="logoutBtn">로그아웃</button></div>
+  </header>
+  <main class="wrap">
+    <section id="loginPanel" class="panel login-panel">
+      <div class="mark">W</div><h2>Google 계정으로 로그인</h2>
+      <p class="muted">관리자가 승인한 계정만 이용할 수 있습니다.</p>
+      <div id="googleButton"></div>
+      <p id="loginMessage" class="message"></p>
+    </section>
+    <section id="appPanel" class="hidden">
+      <div class="welcome"><div><div class="eyebrow">WORK COLLECTION</div><h2 id="welcomeTitle">업무 현황</h2><p class="muted" id="roleLabel"></p></div><span class="pill" id="rolePill"></span></div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="tasks">업무 목록</button>
+        <button class="tab" data-tab="forms">온라인 양식</button>
+        <button class="tab admin-only" data-tab="admin">계정 관리</button>
+      </nav>
+      <section id="tasksTab" class="tabview">
+        <div class="section-head"><div><h3>취합 업무</h3><p class="muted">배정된 업무를 확인하고 제출합니다.</p></div><button id="newTaskBtn" class="btn primary admin-only">+ 업무 만들기</button></div>
+        <div id="taskList" class="cards"></div>
+      </section>
+      <section id="formsTab" class="tabview hidden">
+        <div class="section-head"><div><h3>온라인 양식</h3><p class="muted">관리자가 만든 양식에 응답합니다.</p></div><button id="newFormBtn" class="btn primary admin-only">+ 양식 만들기</button></div>
+        <div id="formList" class="cards"></div>
+      </section>
+      <section id="adminTab" class="tabview hidden">
+        <div class="section-head"><div><h3>승인 계정 관리</h3><p class="muted">관리자만 계정을 등록하거나 비활성화할 수 있습니다.</p></div></div>
+        <div class="panel">
+          <h4>계정 추가</h4><div class="inline-form"><input id="newEmail" type="email" placeholder="Google 이메일"><input id="newStore" placeholder="매장명"><select id="newRole"><option value="user">일반 사용자</option><option value="admin">관리자</option></select><button id="addUserBtn" class="btn primary">등록</button></div>
+        </div>
+        <div id="userList" class="cards"></div>
+      </section>
+    </section>
+  </main>
+  <dialog id="taskDialog"><form method="dialog" id="taskForm"><div class="dialog-head"><h3>새 취합 업무</h3><button class="x" value="cancel">×</button></div><label>업무 제목<input id="taskTitle" required></label><label>설명<textarea id="taskDesc" rows="3"></textarea></label><label>마감일<input id="taskDue" type="date"></label><label>대상 매장 (쉼표로 구분, 비우면 전체)<textarea id="taskStores" rows="2" placeholder="예: FH 대구동성로중앙점, GS 대구동성로중앙점"></textarea></label><label>취합 항목 (한 줄에 하나씩)<textarea id="taskFields" rows="4" placeholder="담당자&#10;수량&#10;특이사항"></textarea></label><div class="actions"><button class="btn ghost" value="cancel">취소</button><button id="saveTaskBtn" class="btn primary" value="default">만들기</button></div></form></dialog>
+  <dialog id="formDialog"><form method="dialog" id="formCreateForm"><div class="dialog-head"><h3>온라인 양식 만들기</h3><button class="x" value="cancel">×</button></div><label>양식 제목<input id="formTitle" required></label><label>설명<textarea id="formDesc" rows="2"></textarea></label><label>질문 (한 줄에 하나씩, 형식은 기본 단답형)<textarea id="formQuestions" rows="5" placeholder="담당자&#10;방문일&#10;요청사항"></textarea></label><div class="actions"><button class="btn ghost" value="cancel">취소</button><button id="saveFormBtn" class="btn primary" value="default">만들기</button></div></form></dialog>
+  <dialog id="answerDialog"><form method="dialog" id="answerForm"><div class="dialog-head"><h3 id="answerTitle">응답 제출</h3><button class="x" value="cancel">×</button></div><div id="answerFields"></div><div class="actions"><button class="btn ghost" value="cancel">취소</button><button id="submitAnswerBtn" class="btn primary" value="default">제출</button></div></form></dialog>
+  <dialog id="uploadDialog"><form method="dialog"><div class="dialog-head"><h3>엑셀 파일로 업무 생성</h3><button class="x" value="cancel">×</button></div><p class="muted">엑셀 첫 번째 시트의 헤더와 행을 읽어 취합 데이터로 등록합니다.</p><input id="excelFile" type="file" accept=".xlsx,.xls"><div class="actions"><button class="btn ghost" value="cancel">취소</button><button id="uploadExcelBtn" class="btn primary" value="default">업로드</button></div></form></dialog>
+  <div id="toast" class="toast"></div>
+  <iframe name="gasPostFrame" id="gasPostFrame" class="hidden"></iframe>
+  <form id="gasPostForm" method="post" target="gasPostFrame" class="hidden"></form>
+  <script src="app.js"></script>
+</body></html>
